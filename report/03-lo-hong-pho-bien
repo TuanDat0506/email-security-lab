@@ -1,1 +1,45 @@
+2.1 Lỗ hổng cấu hình chuyển tiếp mở trên giao thức SMTP (Open Relay)
+Open Relay là tình trạng máy chủ SMTP cho phép các máy khách không được ủy quyền sử dụng máy chủ để chuyển tiếp email đến các máy chủ hoặc domain bên ngoài. Open Relay không phải là lỗi do SMTP có chức năng Relay, mà là do chức năng Relay được cấu hình quá mức và không được kiểm soát quyền truy cập.
+Open Relay thường xuất phát từ cấu hình không an toàn hoặc sai chính sách của MTA. Một số nguyên nhân phổ biến:
+-	Cho phép mọi địa chỉ IP trên Internet sử dụng chức năng relay.
+-	Không yêu cầu người dùng xác thực SMTP trước khi gửi email ra ngoài.
+-	Cấu hình sai danh sách các máy chủ hoặc mạng được phép relay.
+-	Không giới hạn các domain đích mà máy chủ được phép chuyển tiếp.
+-	Thiếu cơ chế kiểm tra và giám sát hoạt động relay.
+Khi một SMTP server trở thành Open Relay, kẻ tấn công có thể kết nối đến server và yêu cầu server chuyển tiếp email đến một địa chỉ bên ngoài. Do vậy, thay vì sử dụng máy chủ của chính mình để gửi hàng loạt email, kẻ tấn công sử dụng Open Relay như một trạm trung chuyển.
+Điều này đặc biệt nguy hiểm vì máy chủ bị lợi dụng sẽ phải chịu trách nhiệm xử lý và truyền lượng lớn email do kẻ tấn công tạo ra.
 
+2.2 Cấu hình sai cơ chế xác thực thư điện tử
+Cơ chế xác thực thư điện tử là tiêu chuẩn bảo mật hoạt động dựa trên hệ thống phân giải tên miền bao gồm: SPF, DKIM và DMARC. Chúng hoạt động bổ trợ cho nhau tạo thành một hệ thống phòng ngự nhiều lớp. Trong đó, SPF kiểm tra nguồn gửi, DKIM đảm bảo tính toàn vẹn của nội dung và DMARC đóng vai trò là chính sách tổng thể hướng dẫn cách xử lý các email vi phạm.
+Việc triển khai thiếu một trong các cơ chế trên hoặc cấu hình sai lệch sẽ làm sụp đổ toàn bộ định danh thư điện tử. Khi kiến trúc này thất bại, hệ thống Mail Server sẽ phải đối mặt với các hệ quả nghiêm trọng đánh mất khả năng kiểm soát danh tính, tiếp tay cho các chiến dịch lừa đảo diện rộng và suy giảm nghiêm trọng độ tin cậy của tên miền.
+
+2.3 Tấn công giả mạo địa chỉ người gửi
+Giả mạo email là kỹ thuật tấn công trong đó kẻ tấn công giả mạo trường "From" của một email nhằm khiến người nhận tin rằng email đến từ một nguồn đáng tin cậy [5][6]. Đây là nền tảng kỹ thuật thường được sử dụng trong các chiến dịch lừa đảo qua email, chiếm đoạt email doanh nghiệp và phát tán mã độc, vì giao thức SMTP vốn không được thiết kế để xác thực danh tính người gửi [6][7].
+Hậu quả có thể xảy ra:
+-	Thiệt hại tài chính: chuyển tiền nhầm vào tài khoản kẻ tấn công. [8]
+-	Rò rỉ dữ liệu: đánh cắp thông tin đăng nhập, dữ liệu khách hàng, tài liệu mật. [9]
+-	Lây nhiễm mã độc: mở đường cho ransomware, trojan hoặc phần mềm gián điệp xâm nhập hệ thống [6][9].
+-	Ảnh hưởng uy tín: tên miền hoặc thương hiệu của tổ chức bị lợi dụng để lừa đảo người khác, gây mất lòng tin từ khách hàng và đối tác [5].
+-	Gián đoạn hoạt động: xử lý sự cố, khôi phục hệ thống và điều tra tốn thời gian [9].
+
+2.4 Lây nhiễm mã độc
+Mail Server là nơi dễ đưa mã độc để xâm nhập vào hạ tầng mạng. Tin tặc đính kèm các tệp độc hại như tệp thực thi, kịch bản hoặc tài liệu Office chứa Macro độc hại. Chúng thường ngụy trang dưới dạng hóa đơn thanh toán, thông báo phạt hoặc tài liệu nhân sự.
+Nếu hệ thống tìm virus trên Mail Server không phân tích và chặn đứng được, tệp độc hại sẽ đi vào hòm thư. Khi người dùng cả tin mở tệp, mã độc sẽ kích hoạt. Nguy hiểm nhất là ransomware có khả năng lây lan ngang sang các máy tính khác trong mạng, mã hóa toàn bộ dữ liệu máy chủ và yêu cầu trả tiền chuộc.
+Nếu mã độc vượt qua được hệ thống Mail Server, hậu quả có thể bao gồm:
+-	Mất hoặc mã hóa dữ liệu. 
+-	Đánh cắp thông tin. 
+-	Nhiễm mã độc trên máy người dùng. 
+-	Lây lan sang các hệ thống khác. 
+-	Gián đoạn hoạt động. 
+
+2.5 Tấn công từ chối dịch vụ
+Đây là hình thức tấn công nhắm vào tính sẵn sàng của Mail Server. Kẻ tấn công gửi đồng loạt hàng chục ngàn kết nối SMTP đến máy chủ trong thời gian ngắn. Điều này làm cạn kiệt tài nguyên CPU, RAM và số lượng kết nối tối đa cho phép.
+Tin tặc có thể gửi một lượng email khổng lồ, hoặc các email chứa tệp đính kèm kích thước cực lớn liên tục vào một hoặc nhiều hòm thư đích. DoS có thể gây hậu quả:
+-	Tràn dung lượng ổ cứng của Mail Server.
+-	Hệ thống bị treo.
+-	Dịch vụ bị gián đoạn. 
+-	Người dùng không thể gửi/nhận các email hợp lệ trong công việc.
+
+2.6 Tấn công Man-in-the-Middle
+Mối đe dọa xảy ra khi quá trình luân chuyển dữ liệu không được bảo vệ toàn vẹn. Ở đây có thể xảy ra giữa Mail Client của người dùng khi kết nối đến Mail Server hoặc giữa hai Mail Server khi định tuyến thư. Kẻ tấn công thực hiện các kỹ thuật như ARP Spoofing hoặc DNS Hijacking để điều hướng luồng dữ liệu email chạy qua máy tính của chúng.
+Do kết hợp với lỗ hổng thiếu mã hóa mạnh, tin tặc đóng vai trò như một trạm trung chuyển vô hình. Chúng có thể chặn bắt toàn bộ thông tin đăng nhập, đọc trộm nội dung thư nhạy cảm, thậm chí âm thầm sửa đổi nội dung tệp đính kèm hoặc thay đổi số tài khoản trong hợp đồng trước khi chuyển tiếp đến người nhận thực sự.
