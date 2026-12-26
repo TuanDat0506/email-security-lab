@@ -1,1 +1,26 @@
+1.2.1 SMTP và mô hình truyền nhận SMTP
+SMTP (Simple Mail Transfer Protocol) là giao thức chuẩn TCP/IP được dùng để truyền tải thư điện tử trên mạng internet. [3]
+SMTP là loại giao thức được sử dụng rộng rãi ngày nay. Máy chủ thư và các đại lý chuyển thư khác sử dụng SMTP để gửi và nhận thư. Các hệ thống độc quyền như Microsoft Exchange và IBM Notes và các hệ thống webmail như Outlook.com, Gmail và Yahoo! Mail có thể sử dụng các giao thức không chuẩn trong nội bộ, nhưng tất cả đều sử dụng SMTP khi gửi hoặc nhận email từ bên ngoài hệ thống của họ. [3]
+Mô hình truyền nhận SMTP:
+-	SMTP là giao thức tiêu chuẩn để gửi email. Nó thiết lập kênh kết nối giữa mail client và mail server, và thiết lập kênh liên lạc giữa mail server gửi và mail server nhận. 
+-	POP3 được sử dụng để kết nối tới server email và tải email xuống máy tính cá nhân thông qua một ứng dụng email như Outlook, Thunderbird, Windows Mail, ...
+-	IMAP được dùng để kéo emails về emails client, nội dung email vẫn còn trên server. Đây là kênh liên lạc 2 chiều, thay đổi trên mail client sẽ được chuyển lên server.
+ 
+Cách giao thức này hoạt động:
+1.	Sau khi tạo email và nhấn gửi, ứng dụng email sẽ sử dụng SMTP để gửi thư từ ứng dụng email đến email server.
+2.	Tiếp theo, máy chủ email sẽ sử dụng SMTP để truyền thông điệp đến email server nhận của người nhận.
+3.	Sau khi nhận thành công quá trình truyền SMTP ứng dụng email khách của người nhận sẽ tìm nạp thư bằng IMAP hoặc POP3 và đặt nó vào hộp thư đến để người nhận truy cập.
 
+1.2.2 Cách hoạt động của SMTP
+SMTP hoạt động như một mạng lưới vận chuyển toàn cầu dành cho email. Nó đóng gói tin nhắn, ghi địa chỉ chính xác, định tuyến qua nhiều máy chủ và gửi đến hộp thư đến của người nhận. Nếu việc gửi thất bại, nó sẽ trả lại email cho người gửi. [3]
+SMTP có hai hoạt động chính:
+-	SMTP Submission là quá trình MUA gửi email đến mail server của người dùng. Hoạt động này thường sử dụng port 587 và có thể yêu cầu SMTP Authentication. [2]
+-	SMTP Relay là quá trình mail server chuyển tiếp email đến mail server khác. để đưa message đến domain của người nhận. Hoạt động này thường sử dụng port 25. [2]
+Luồng hoạt động của SMTP:
+-	Kết nối với máy chủ: Đầu tiên, SMTP server của người gửi xác định mail server chịu trách nhiệm cho domain của người nhận thông qua DNS MX record. Sau khi xác định được SMTP server đích, server gửi thiết lập kết nối TCP đến server nhận và bắt đầu SMTP session. 
+-	Sử dụng cổng: SMTP sử dụng các cổng để tạo điều kiện thuận lợi cho việc giao tiếp giữa các máy khách email và máy chủ email nhận. Các cổng khác nhau phù hợp hơn cho các loại dữ liệu khác nhau. 
+-	Lời chào và bắt tay: Các máy chủ rất lịch sự. Máy chủ gửi sẽ gửi lệnh “HELO” hoặc “EHLO” đến máy chủ nhận để tự nhận dạng. “EHLO” là một phiên bản của “HELO”, trong đó lệnh này cũng khai báo các khả năng của máy chủ.
+-	Thông tin người gửi: Máy chủ của người gửi gửi lệnh “MAIL FROM” kèm theo địa chỉ email của người gửi và máy chủ của người nhận xác nhận đã nhận được bằng mã trạng thái 250.
+-	Thông tin người nhận: Máy chủ của người gửi gửi lệnh “RCPT TO” kèm theo địa chỉ email của người nhận và máy chủ người nhận phản hồi bằng mã trạng thái 250.
+-	Truyền dữ liệu: Bây giờ là lúc gửi dữ liệu thực tế. Máy chủ của người gửi sẽ gửi lệnh “DATA” để bắt đầu truyền tin nhắn.
+-	Đóng kết nối: Sau khi toàn bộ thông điệp được gửi đi, máy chủ của người gửi sẽ gửi lệnh “QUIT” để đóng kết nối. Sau khi hoàn tất transaction, client gửi QUIT. Server trả về 221 để thông báo SMTP service đang đóng kết nối, xác nhận việc truyền tải thành công.
