@@ -1,1 +1,20 @@
+1.1 Tổng quan về hệ thống Mail
+Mail Server là hệ thống cung cấp các chức năng gửi, nhận, chuyển tiếp, phân phối và lưu trữ thư điện tử. Một hệ thống thư điện tử thường gồm nhiều thành phần phối hợp với nhau, trong đó ba thành phần quan trọng cần tìm hiểu là:
+-	MUA – Mail User Agent
+-	MTA – Mail Transfer Agent
+-	MDA – Mail Delivery Agent
+ 
+1.1.1 MUA (Mail User Agent)
+MUA là phần mềm giao diện với người dùng để soạn, gửi, nhận và đọc email. Ví dụ như: Microsoft Outlook, Mozilla Thunderbird, Apple Mail, Gmail Web và các ứng dụng mail trên điện thoại. MUA không phải là Mail Server mà là thành phần phía người dùng để giao tiếp với hệ thống Mail Server.
+Chức năng của MUA: Soạn nội dung email; Nhập địa chỉ người nhận; Thêm subject; Đính kèm file; Gửi email đến Mail Server; Truy xuất email từ Mail Server; Hiển thị email cho người dùng.
 
+1.1.2 MTA (Mail Transfer Agent)
+MTA chịu trách nhiệm tiếp nhận, định tuyến và chuyển tiếp email giữa các Mail Server. Một số MTA phổ biến như: Postfix, Sendmail, Exim, Microsoft Exchange.
+Một email có thể đi qua nhiều MTA trước khi đến Mail Server của người nhận. 
+SMTP là giao thức chính được sử dụng để truyền email giữa các MTA.
+Chức năng của MTA: Nhận email; Kiểm tra thông tin người nhận; Xác định Mail Server đích; Tra cứu DNS MX; Chuyển tiếp email; Lưu email vào queue khi chưa thể gửi; Thử gửi lại khi xảy ra lỗi tạm thời; Thêm thông tin Received: để theo dõi đường đi của email.
+
+1.1.3 MDA (Mail Delivery Agent)
+MDA chịu trách nhiệm phân phối email đến mailbox của người nhận sau khi MTA đã xác định email thuộc hệ thống cục bộ. Có thể hiểu đơn giản: MTA đưa thư đến đúng Mail Server, còn MDA đưa thư vào đúng mailbox của người dùng.
+Chức năng của MDA: Nhận email từ MTA; Xác định mailbox của người nhận; Phân phối email vào mailbox; Áp dụng các quy tắc lọc thư; Xử lý chuyển hướng email; Lưu email vào hệ thống Mail Storage.
+Trong mô hình triển khai thực tế, Dovecot có thể đảm nhiệm việc delivery thông qua LMTP và cung cấp các dịch vụ truy cập mailbox như IMAP/POP3.
